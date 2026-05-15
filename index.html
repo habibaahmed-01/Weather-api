@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skyglass — Weather Dashboard</title>
+
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ░░ Dynamic background layer ░░ -->
+  <div class="bg-layer" id="bgLayer" aria-hidden="true"></div>
+  <!-- Ambient noise grain overlay -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- ░░ Main wrapper ░░ -->
+  <main class="app-wrapper">
+
+    <!-- ══ App Header ══ -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon">☁</span>
+        <span class="brand-name">Skyglass</span>
+      </div>
+
+      <!-- Search bar -->
+      <div class="search-container">
+        <div class="search-box" id="searchBox">
+          <svg class="search-icon" id="searchBtn" xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+            aria-label="Search" role="button" tabindex="0">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="cityInput"
+            class="city-input"
+            placeholder="Search city…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="City name"
+          />
+          <!-- Clear button -->
+          <button class="clear-btn" id="clearBtn" aria-label="Clear input" hidden>✕</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ══ Error / Notification banner ══ -->
+    <div class="notification" id="notification" role="alert" aria-live="polite" hidden>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span id="notifText">City not found, please try again.</span>
+    </div>
+
+    <!-- ══ Loading spinner ══ -->
+    <div class="loader-wrapper" id="loaderWrapper" hidden aria-label="Loading weather data">
+      <div class="loader"></div>
+      <span>Fetching weather…</span>
+    </div>
+
+    <!-- ══ Weather Dashboard ══ -->
+    <section class="dashboard" id="dashboard" hidden>
+
+      <!-- ── Current Weather Card ── -->
+      <article class="current-card glass-card" id="currentCard">
+
+        <!-- Top row: location + date -->
+        <div class="current-top">
+          <div class="location-info">
+            <h1 class="city-name" id="cityName">—</h1>
+            <p class="country-name" id="countryName">—</p>
+          </div>
+          <time class="current-date" id="currentDate">—</time>
+        </div>
+
+        <!-- Center: temperature + icon -->
+        <div class="current-body">
+          <div class="temp-block">
+            <span class="temp-value" id="tempValue">—</span>
+            <span class="temp-unit">°C</span>
+          </div>
+          <div class="condition-block">
+            <img class="condition-icon" id="conditionIcon" src="" alt="Weather condition" />
+            <span class="condition-text" id="conditionText">—</span>
+          </div>
+        </div>
+
+        <!-- Bottom row: stats -->
+        <div class="current-stats">
+
+          <div class="stat-pill">
+            <!-- Humidity -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            </svg>
+            <div>
+              <span class="stat-value" id="humidity">—</span>
+              <span class="stat-label">Humidity</span>
+            </div>
+          </div>
+
+          <div class="stat-divider" aria-hidden="true"></div>
+
+          <div class="stat-pill">
+            <!-- Wind -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+            </svg>
+            <div>
+              <span class="stat-value" id="windSpeed">—</span>
+              <span class="stat-label">Wind</span>
+            </div>
+          </div>
+
+          <div class="stat-divider" aria-hidden="true"></div>
+
+          <div class="stat-pill">
+            <!-- Feels like -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+            </svg>
+            <div>
+              <span class="stat-value" id="feelsLike">—</span>
+              <span class="stat-label">Feels like</span>
+            </div>
+          </div>
+
+        </div><!-- /.current-stats -->
+      </article><!-- /.current-card -->
+
+      <!-- ── 3-Day Forecast ── -->
+      <section class="forecast-section" aria-label="3-day forecast">
+        <h2 class="forecast-title">3‑Day Forecast</h2>
+        <div class="forecast-grid" id="forecastGrid">
+          <!-- Forecast cards injected by JS -->
+        </div>
+      </section>
+
+    </section><!-- /.dashboard -->
+
+    <!-- ══ Empty / Landing state ══ -->
+    <div class="landing-state" id="landingState">
+      <div class="landing-icon">🌍</div>
+      <p class="landing-headline">Where in the world?</p>
+      <p class="landing-sub">Type a city name and press <kbd>Enter</kbd></p>
+    </div>
+
+  </main><!-- /.app-wrapper -->
+
+  <script src="script.js"></script>
+</body>
+</html>
